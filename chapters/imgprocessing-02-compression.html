@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2025-12-03">
+<meta name="dcterms.date" content="2026-11-29">
 <meta name="description" content="An integrated overview of image systems, from physical scene formation through sensors, optics, and human vision.">
 
 <title>34&nbsp; Compression and multiresolution – Foundations of Image Systems Engineering</title>
@@ -21,6 +21,40 @@ ul.task-list li input[type="checkbox"] {
   width: 0.8em;
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
 }
 </style>
 
@@ -70,6 +104,8 @@ ul.task-list li input[type="checkbox"] {
     "search-label": "Search"
   }
 }</script>
+<script type="module" src="../site_libs/quarto-ojs/quarto-ojs-runtime.js"></script>
+<link href="../site_libs/quarto-ojs/quarto-ojs.css" rel="stylesheet">
 
   <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
   <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
@@ -619,7 +655,7 @@ window.Quarto = {
     <div>
     <div class="quarto-title-meta-heading">Published</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 3, 2025</p>
+      <p class="date">November 29, 2026</p>
     </div>
   </div>
   
@@ -645,7 +681,7 @@ Work in Progress
 <div class="callout-body-container callout-body">
 <p>Suggestions of all kinds for this book draft are welcome — whether it’s fixing small errors, raising bigger questions, or offering new perspectives. Please share comments through <a href="https://github.com/wandell/FISE-git/issues" target="_blank">GitHub Issues</a>. To make feedback easier to address, please point to the section you have in mind — by section number or a short snippet of text.</p>
 <!--
-Last updated: December 3, 2025
+Last updated: November 29, 2026
 !-->
 </div>
 </div>
@@ -657,6 +693,190 @@ Last updated: December 3, 2025
 </section>
 <section id="image-compression" class="level2" data-number="34.2">
 <h2 data-number="34.2" class="anchored" data-anchor-id="image-compression"><span class="header-section-number">34.2</span> Image compression</h2>
+<p>Perceptual image compression algorithms (such as JPEG) exploit the fact that the human visual system is much less sensitive to contrast variations at high spatial frequencies than at low and moderate spatial frequencies (<a href="human-04-spatial-metrics.html#sec-human-csf" class="quarto-xref"><span>Section 27.3</span></a>). In <a href="#fig-compression-contrast-ramp" class="quarto-xref">Figure&nbsp;<span>34.1</span></a>, both the top (low-frequency) and bottom (high-frequency) gratings undergo the exact same physical contrast increase from left to right, as shown by the red and blue waveform traces in the center panel. In the low-frequency grating, the gradual increase in contrast is immediately obvious across the bar; in the high-frequency grating, the contrast modulation is much harder to discern, allowing compression algorithms to quantize high-frequency coefficients coarsely without producing visible artifacts.</p>
+<div id="fig-compression-contrast-ramp" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-compression-contrast-ramp-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div style="width: 100%; margin: 0 auto; overflow: visible; font-size: 0.92rem;">
+<div class="cell">
+<div class="sourceCode cell-code hidden" id="cb1" data-startfrom="0" data-source-offset="0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line -1;"><span id="cb1-0"><a href="#cb1-0" aria-hidden="true" tabindex="-1"></a>viewof comp_controls <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">form</span>({</span>
+<span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>  <span class="dt">freq_low</span><span class="op">:</span> Inputs<span class="op">.</span><span class="fu">range</span>([<span class="dv">2</span><span class="op">,</span> <span class="dv">35</span>]<span class="op">,</span> {</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    <span class="dt">value</span><span class="op">:</span> <span class="dv">12</span><span class="op">,</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">step</span><span class="op">:</span> <span class="dv">1</span><span class="op">,</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>    <span class="dt">label</span><span class="op">:</span> <span class="st">"Low freq (cycles)"</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  })<span class="op">,</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  <span class="dt">freq_high</span><span class="op">:</span> Inputs<span class="op">.</span><span class="fu">range</span>([<span class="dv">30</span><span class="op">,</span> <span class="dv">180</span>]<span class="op">,</span> {</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    <span class="dt">value</span><span class="op">:</span> <span class="dv">95</span><span class="op">,</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    <span class="dt">step</span><span class="op">:</span> <span class="dv">5</span><span class="op">,</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    <span class="dt">label</span><span class="op">:</span> <span class="st">"High freq (cycles)"</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>  })<span class="op">,</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>  <span class="dt">c_min</span><span class="op">:</span> Inputs<span class="op">.</span><span class="fu">range</span>([<span class="fl">0.0</span><span class="op">,</span> <span class="fl">0.3</span>]<span class="op">,</span> {</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    <span class="dt">value</span><span class="op">:</span> <span class="fl">0.02</span><span class="op">,</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>    <span class="dt">step</span><span class="op">:</span> <span class="fl">0.01</span><span class="op">,</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>    <span class="dt">label</span><span class="op">:</span> <span class="st">"Min contrast"</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>  })<span class="op">,</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>  <span class="dt">c_max</span><span class="op">:</span> Inputs<span class="op">.</span><span class="fu">range</span>([<span class="fl">0.2</span><span class="op">,</span> <span class="fl">1.0</span>]<span class="op">,</span> {</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>    <span class="dt">value</span><span class="op">:</span> <span class="fl">0.90</span><span class="op">,</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>    <span class="dt">step</span><span class="op">:</span> <span class="fl">0.02</span><span class="op">,</span></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>    <span class="dt">label</span><span class="op">:</span> <span class="st">"Max contrast"</span></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>  })</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>}<span class="op">,</span> {</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>  <span class="dt">template</span><span class="op">:</span> inputs <span class="kw">=&gt;</span> <span class="fu">html</span><span class="vs">`&lt;div style="</span></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a><span class="vs">    display: grid;</span></span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a><span class="vs">    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));</span></span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a><span class="vs">    gap: 6px 20px;</span></span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a><span class="vs">    background: #f8fafc;</span></span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a><span class="vs">    border: 1px solid #e2e8f0;</span></span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a><span class="vs">    border-radius: 6px;</span></span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a><span class="vs">    padding: 8px 12px;</span></span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a><span class="vs">    margin-bottom: 6px;</span></span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a><span class="vs">    --label-width: 115px;</span></span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a><span class="vs">  "&gt;</span></span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a><span class="vs">    </span><span class="sc">${</span>inputs<span class="op">.</span><span class="at">freq_low</span><span class="sc">}</span></span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a><span class="vs">    </span><span class="sc">${</span>inputs<span class="op">.</span><span class="at">freq_high</span><span class="sc">}</span></span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a><span class="vs">    </span><span class="sc">${</span>inputs<span class="op">.</span><span class="at">c_min</span><span class="sc">}</span></span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a><span class="vs">    </span><span class="sc">${</span>inputs<span class="op">.</span><span class="at">c_max</span><span class="sc">}</span></span>
+<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a><span class="vs">  &lt;/div&gt;`</span></span>
+<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a>})</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display">
+<div id="ojs-cell-1" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell">
+<div class="sourceCode cell-code hidden" id="cb2" data-startfrom="0" data-source-offset="0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line -1;"><span id="cb2-0"><a href="#cb2-0" aria-hidden="true" tabindex="-1"></a>comp_grating_view <span class="op">=</span> {</span>
+<span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> { freq_low<span class="op">,</span> freq_high<span class="op">,</span> c_min<span class="op">,</span> c_max } <span class="op">=</span> comp_controls<span class="op">;</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> W <span class="op">=</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">max</span>(<span class="dv">540</span><span class="op">,</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">min</span>(<span class="dv">820</span><span class="op">,</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">floor</span>(width <span class="op">||</span> <span class="dv">720</span>)))<span class="op">;</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> H_bar <span class="op">=</span> <span class="dv">84</span><span class="op">;</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> H_plot <span class="op">=</span> <span class="dv">148</span><span class="op">;</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>  <span class="kw">function</span> <span class="fu">makeGratingCanvas</span>(freq) {</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> canvas <span class="op">=</span> <span class="bu">document</span><span class="op">.</span><span class="fu">createElement</span>(<span class="st">"canvas"</span>)<span class="op">;</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>    canvas<span class="op">.</span><span class="at">width</span> <span class="op">=</span> W<span class="op">;</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>    canvas<span class="op">.</span><span class="at">height</span> <span class="op">=</span> H_bar<span class="op">;</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>    canvas<span class="op">.</span><span class="at">style</span><span class="op">.</span><span class="at">width</span> <span class="op">=</span> <span class="st">"100%"</span><span class="op">;</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>    canvas<span class="op">.</span><span class="at">style</span><span class="op">.</span><span class="at">height</span> <span class="op">=</span> <span class="vs">`</span><span class="sc">${</span>H_bar<span class="sc">}</span><span class="vs">px`</span><span class="op">;</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>    canvas<span class="op">.</span><span class="at">style</span><span class="op">.</span><span class="at">display</span> <span class="op">=</span> <span class="st">"block"</span><span class="op">;</span></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>    canvas<span class="op">.</span><span class="at">style</span><span class="op">.</span><span class="at">borderRadius</span> <span class="op">=</span> <span class="st">"3px"</span><span class="op">;</span></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>    canvas<span class="op">.</span><span class="at">style</span><span class="op">.</span><span class="at">border</span> <span class="op">=</span> <span class="st">"1px solid #cbd5e1"</span><span class="op">;</span></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> ctx <span class="op">=</span> canvas<span class="op">.</span><span class="fu">getContext</span>(<span class="st">"2d"</span>)<span class="op">;</span></span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> imgData <span class="op">=</span> ctx<span class="op">.</span><span class="fu">createImageData</span>(W<span class="op">,</span> H_bar)<span class="op">;</span></span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> data <span class="op">=</span> imgData<span class="op">.</span><span class="at">data</span><span class="op">;</span></span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> rowGray <span class="op">=</span> <span class="kw">new</span> <span class="bu">Uint8ClampedArray</span>(W)<span class="op">;</span></span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> (<span class="kw">let</span> x <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> x <span class="op">&lt;</span> W<span class="op">;</span> x<span class="op">++</span>) {</span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>      <span class="kw">const</span> u <span class="op">=</span> x <span class="op">/</span> (W <span class="op">-</span> <span class="dv">1</span>)<span class="op">;</span></span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>      <span class="kw">const</span> env <span class="op">=</span> c_min <span class="op">+</span> (c_max <span class="op">-</span> c_min) <span class="op">*</span> u<span class="op">;</span></span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>      <span class="kw">const</span> val <span class="op">=</span> <span class="fl">0.5</span> <span class="op">+</span> <span class="fl">0.5</span> <span class="op">*</span> env <span class="op">*</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">sin</span>(<span class="dv">2</span> <span class="op">*</span> <span class="bu">Math</span><span class="op">.</span><span class="cn">PI</span> <span class="op">*</span> freq <span class="op">*</span> u)<span class="op">;</span></span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>      <span class="co">// Apply standard sRGB companding so physical luminance modulation is linear</span></span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>      <span class="kw">const</span> clamped <span class="op">=</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">max</span>(<span class="dv">0</span><span class="op">,</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">min</span>(<span class="dv">1</span><span class="op">,</span> val))<span class="op">;</span></span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a>      <span class="kw">const</span> srgb <span class="op">=</span> clamped <span class="op">&lt;=</span> <span class="fl">0.0031308</span></span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a>        <span class="op">?</span> <span class="fl">12.92</span> <span class="op">*</span> clamped</span>
+<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a>        <span class="op">:</span> <span class="fl">1.055</span> <span class="op">*</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">pow</span>(clamped<span class="op">,</span> <span class="dv">1</span> <span class="op">/</span> <span class="fl">2.4</span>) <span class="op">-</span> <span class="fl">0.055</span><span class="op">;</span></span>
+<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a>      rowGray[x] <span class="op">=</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">round</span>(srgb <span class="op">*</span> <span class="dv">255</span>)<span class="op">;</span></span>
+<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> (<span class="kw">let</span> y <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> y <span class="op">&lt;</span> H_bar<span class="op">;</span> y<span class="op">++</span>) {</span>
+<span id="cb2-34"><a href="#cb2-34" aria-hidden="true" tabindex="-1"></a>      <span class="kw">const</span> rowOffset <span class="op">=</span> y <span class="op">*</span> W <span class="op">*</span> <span class="dv">4</span><span class="op">;</span></span>
+<span id="cb2-35"><a href="#cb2-35" aria-hidden="true" tabindex="-1"></a>      <span class="cf">for</span> (<span class="kw">let</span> x <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> x <span class="op">&lt;</span> W<span class="op">;</span> x<span class="op">++</span>) {</span>
+<span id="cb2-36"><a href="#cb2-36" aria-hidden="true" tabindex="-1"></a>        <span class="kw">const</span> g <span class="op">=</span> rowGray[x]<span class="op">;</span></span>
+<span id="cb2-37"><a href="#cb2-37" aria-hidden="true" tabindex="-1"></a>        <span class="kw">const</span> idx <span class="op">=</span> rowOffset <span class="op">+</span> x <span class="op">*</span> <span class="dv">4</span><span class="op">;</span></span>
+<span id="cb2-38"><a href="#cb2-38" aria-hidden="true" tabindex="-1"></a>        data[idx] <span class="op">=</span> g<span class="op">;</span></span>
+<span id="cb2-39"><a href="#cb2-39" aria-hidden="true" tabindex="-1"></a>        data[idx <span class="op">+</span> <span class="dv">1</span>] <span class="op">=</span> g<span class="op">;</span></span>
+<span id="cb2-40"><a href="#cb2-40" aria-hidden="true" tabindex="-1"></a>        data[idx <span class="op">+</span> <span class="dv">2</span>] <span class="op">=</span> g<span class="op">;</span></span>
+<span id="cb2-41"><a href="#cb2-41" aria-hidden="true" tabindex="-1"></a>        data[idx <span class="op">+</span> <span class="dv">3</span>] <span class="op">=</span> <span class="dv">255</span><span class="op">;</span></span>
+<span id="cb2-42"><a href="#cb2-42" aria-hidden="true" tabindex="-1"></a>      }</span>
+<span id="cb2-43"><a href="#cb2-43" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb2-44"><a href="#cb2-44" aria-hidden="true" tabindex="-1"></a>    ctx<span class="op">.</span><span class="fu">putImageData</span>(imgData<span class="op">,</span> <span class="dv">0</span><span class="op">,</span> <span class="dv">0</span>)<span class="op">;</span></span>
+<span id="cb2-45"><a href="#cb2-45" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> canvas<span class="op">;</span></span>
+<span id="cb2-46"><a href="#cb2-46" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb2-47"><a href="#cb2-47" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-48"><a href="#cb2-48" aria-hidden="true" tabindex="-1"></a>  <span class="co">// Sample 1D waveform data for the middle trace panel</span></span>
+<span id="cb2-49"><a href="#cb2-49" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> N_pts <span class="op">=</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">max</span>(<span class="dv">1200</span><span class="op">,</span> freq_high <span class="op">*</span> <span class="dv">16</span>)<span class="op">;</span></span>
+<span id="cb2-50"><a href="#cb2-50" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> lowPts <span class="op">=</span> []<span class="op">;</span></span>
+<span id="cb2-51"><a href="#cb2-51" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> highPts <span class="op">=</span> []<span class="op">;</span></span>
+<span id="cb2-52"><a href="#cb2-52" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> envTop <span class="op">=</span> []<span class="op">;</span></span>
+<span id="cb2-53"><a href="#cb2-53" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> envBot <span class="op">=</span> []<span class="op">;</span></span>
+<span id="cb2-54"><a href="#cb2-54" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-55"><a href="#cb2-55" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> (<span class="kw">let</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;=</span> N_pts<span class="op">;</span> i<span class="op">++</span>) {</span>
+<span id="cb2-56"><a href="#cb2-56" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> u <span class="op">=</span> i <span class="op">/</span> N_pts<span class="op">;</span></span>
+<span id="cb2-57"><a href="#cb2-57" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> env <span class="op">=</span> c_min <span class="op">+</span> (c_max <span class="op">-</span> c_min) <span class="op">*</span> u<span class="op">;</span></span>
+<span id="cb2-58"><a href="#cb2-58" aria-hidden="true" tabindex="-1"></a>    lowPts<span class="op">.</span><span class="fu">push</span>({ u<span class="op">,</span> <span class="dt">y</span><span class="op">:</span> env <span class="op">*</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">sin</span>(<span class="dv">2</span> <span class="op">*</span> <span class="bu">Math</span><span class="op">.</span><span class="cn">PI</span> <span class="op">*</span> freq_low <span class="op">*</span> u) })<span class="op">;</span></span>
+<span id="cb2-59"><a href="#cb2-59" aria-hidden="true" tabindex="-1"></a>    highPts<span class="op">.</span><span class="fu">push</span>({ u<span class="op">,</span> <span class="dt">y</span><span class="op">:</span> env <span class="op">*</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">sin</span>(<span class="dv">2</span> <span class="op">*</span> <span class="bu">Math</span><span class="op">.</span><span class="cn">PI</span> <span class="op">*</span> freq_high <span class="op">*</span> u) })<span class="op">;</span></span>
+<span id="cb2-60"><a href="#cb2-60" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (i <span class="op">%</span> <span class="dv">8</span> <span class="op">===</span> <span class="dv">0</span> <span class="op">||</span> i <span class="op">===</span> N_pts) {</span>
+<span id="cb2-61"><a href="#cb2-61" aria-hidden="true" tabindex="-1"></a>      envTop<span class="op">.</span><span class="fu">push</span>({ u<span class="op">,</span> <span class="dt">y</span><span class="op">:</span> env })<span class="op">;</span></span>
+<span id="cb2-62"><a href="#cb2-62" aria-hidden="true" tabindex="-1"></a>      envBot<span class="op">.</span><span class="fu">push</span>({ u<span class="op">,</span> <span class="dt">y</span><span class="op">:</span> <span class="op">-</span>env })<span class="op">;</span></span>
+<span id="cb2-63"><a href="#cb2-63" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb2-64"><a href="#cb2-64" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb2-65"><a href="#cb2-65" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-66"><a href="#cb2-66" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> tracePlot <span class="op">=</span> Plot<span class="op">.</span><span class="fu">plot</span>({</span>
+<span id="cb2-67"><a href="#cb2-67" aria-hidden="true" tabindex="-1"></a>    <span class="dt">width</span><span class="op">:</span> W<span class="op">,</span></span>
+<span id="cb2-68"><a href="#cb2-68" aria-hidden="true" tabindex="-1"></a>    <span class="dt">height</span><span class="op">:</span> H_plot<span class="op">,</span></span>
+<span id="cb2-69"><a href="#cb2-69" aria-hidden="true" tabindex="-1"></a>    <span class="dt">marginLeft</span><span class="op">:</span> <span class="dv">0</span><span class="op">,</span></span>
+<span id="cb2-70"><a href="#cb2-70" aria-hidden="true" tabindex="-1"></a>    <span class="dt">marginRight</span><span class="op">:</span> <span class="dv">0</span><span class="op">,</span></span>
+<span id="cb2-71"><a href="#cb2-71" aria-hidden="true" tabindex="-1"></a>    <span class="dt">marginTop</span><span class="op">:</span> <span class="dv">8</span><span class="op">,</span></span>
+<span id="cb2-72"><a href="#cb2-72" aria-hidden="true" tabindex="-1"></a>    <span class="dt">marginBottom</span><span class="op">:</span> <span class="dv">40</span><span class="op">,</span></span>
+<span id="cb2-73"><a href="#cb2-73" aria-hidden="true" tabindex="-1"></a>    <span class="dt">style</span><span class="op">:</span> {</span>
+<span id="cb2-74"><a href="#cb2-74" aria-hidden="true" tabindex="-1"></a>      <span class="dt">color</span><span class="op">:</span> <span class="st">"#1f2937"</span><span class="op">,</span></span>
+<span id="cb2-75"><a href="#cb2-75" aria-hidden="true" tabindex="-1"></a>      <span class="dt">fontSize</span><span class="op">:</span> <span class="st">"12px"</span><span class="op">,</span></span>
+<span id="cb2-76"><a href="#cb2-76" aria-hidden="true" tabindex="-1"></a>      <span class="dt">fontFamily</span><span class="op">:</span> <span class="st">"system-ui, sans-serif"</span><span class="op">,</span></span>
+<span id="cb2-77"><a href="#cb2-77" aria-hidden="true" tabindex="-1"></a>      <span class="dt">background</span><span class="op">:</span> <span class="st">"#ffffff"</span></span>
+<span id="cb2-78"><a href="#cb2-78" aria-hidden="true" tabindex="-1"></a>    }<span class="op">,</span></span>
+<span id="cb2-79"><a href="#cb2-79" aria-hidden="true" tabindex="-1"></a>    <span class="dt">x</span><span class="op">:</span> {</span>
+<span id="cb2-80"><a href="#cb2-80" aria-hidden="true" tabindex="-1"></a>      <span class="dt">domain</span><span class="op">:</span> [<span class="dv">0</span><span class="op">,</span> <span class="dv">1</span>]<span class="op">,</span></span>
+<span id="cb2-81"><a href="#cb2-81" aria-hidden="true" tabindex="-1"></a>      <span class="dt">label</span><span class="op">:</span> <span class="st">"Normalized position along ramp (increasing physical contrast →)"</span><span class="op">,</span></span>
+<span id="cb2-82"><a href="#cb2-82" aria-hidden="true" tabindex="-1"></a>      <span class="dt">labelAnchor</span><span class="op">:</span> <span class="st">"center"</span><span class="op">,</span></span>
+<span id="cb2-83"><a href="#cb2-83" aria-hidden="true" tabindex="-1"></a>      <span class="dt">labelOffset</span><span class="op">:</span> <span class="dv">34</span><span class="op">,</span></span>
+<span id="cb2-84"><a href="#cb2-84" aria-hidden="true" tabindex="-1"></a>      <span class="dt">ticks</span><span class="op">:</span> [<span class="dv">0</span><span class="op">,</span> <span class="fl">0.25</span><span class="op">,</span> <span class="fl">0.5</span><span class="op">,</span> <span class="fl">0.75</span><span class="op">,</span> <span class="fl">1.0</span>]<span class="op">,</span></span>
+<span id="cb2-85"><a href="#cb2-85" aria-hidden="true" tabindex="-1"></a>      <span class="dt">tickFormat</span><span class="op">:</span> d <span class="kw">=&gt;</span> d<span class="op">.</span><span class="fu">toFixed</span>(<span class="dv">2</span>)</span>
+<span id="cb2-86"><a href="#cb2-86" aria-hidden="true" tabindex="-1"></a>    }<span class="op">,</span></span>
+<span id="cb2-87"><a href="#cb2-87" aria-hidden="true" tabindex="-1"></a>    <span class="dt">y</span><span class="op">:</span> {</span>
+<span id="cb2-88"><a href="#cb2-88" aria-hidden="true" tabindex="-1"></a>      <span class="dt">domain</span><span class="op">:</span> [<span class="op">-</span><span class="fl">1.05</span><span class="op">,</span> <span class="fl">1.05</span>]<span class="op">,</span></span>
+<span id="cb2-89"><a href="#cb2-89" aria-hidden="true" tabindex="-1"></a>      <span class="dt">axis</span><span class="op">:</span> <span class="kw">null</span></span>
+<span id="cb2-90"><a href="#cb2-90" aria-hidden="true" tabindex="-1"></a>    }<span class="op">,</span></span>
+<span id="cb2-91"><a href="#cb2-91" aria-hidden="true" tabindex="-1"></a>    <span class="dt">marks</span><span class="op">:</span> [</span>
+<span id="cb2-92"><a href="#cb2-92" aria-hidden="true" tabindex="-1"></a>      Plot<span class="op">.</span><span class="fu">ruleY</span>([<span class="dv">0</span>]<span class="op">,</span> { <span class="dt">stroke</span><span class="op">:</span> <span class="st">"#cbd5e1"</span><span class="op">,</span> <span class="dt">strokeWidth</span><span class="op">:</span> <span class="dv">1</span> })<span class="op">,</span></span>
+<span id="cb2-93"><a href="#cb2-93" aria-hidden="true" tabindex="-1"></a>      Plot<span class="op">.</span><span class="fu">line</span>(envTop<span class="op">,</span> { <span class="dt">x</span><span class="op">:</span> <span class="st">"u"</span><span class="op">,</span> <span class="dt">y</span><span class="op">:</span> <span class="st">"y"</span><span class="op">,</span> <span class="dt">stroke</span><span class="op">:</span> <span class="st">"#94a3b8"</span><span class="op">,</span> <span class="dt">strokeDasharray</span><span class="op">:</span> <span class="st">"4,4"</span><span class="op">,</span> <span class="dt">strokeWidth</span><span class="op">:</span> <span class="fl">1.2</span> })<span class="op">,</span></span>
+<span id="cb2-94"><a href="#cb2-94" aria-hidden="true" tabindex="-1"></a>      Plot<span class="op">.</span><span class="fu">line</span>(envBot<span class="op">,</span> { <span class="dt">x</span><span class="op">:</span> <span class="st">"u"</span><span class="op">,</span> <span class="dt">y</span><span class="op">:</span> <span class="st">"y"</span><span class="op">,</span> <span class="dt">stroke</span><span class="op">:</span> <span class="st">"#94a3b8"</span><span class="op">,</span> <span class="dt">strokeDasharray</span><span class="op">:</span> <span class="st">"4,4"</span><span class="op">,</span> <span class="dt">strokeWidth</span><span class="op">:</span> <span class="fl">1.2</span> })<span class="op">,</span></span>
+<span id="cb2-95"><a href="#cb2-95" aria-hidden="true" tabindex="-1"></a>      Plot<span class="op">.</span><span class="fu">line</span>(highPts<span class="op">,</span> { <span class="dt">x</span><span class="op">:</span> <span class="st">"u"</span><span class="op">,</span> <span class="dt">y</span><span class="op">:</span> <span class="st">"y"</span><span class="op">,</span> <span class="dt">stroke</span><span class="op">:</span> <span class="st">"#3b82f6"</span><span class="op">,</span> <span class="dt">strokeOpacity</span><span class="op">:</span> <span class="fl">0.55</span><span class="op">,</span> <span class="dt">strokeWidth</span><span class="op">:</span> <span class="fl">1.0</span> })<span class="op">,</span></span>
+<span id="cb2-96"><a href="#cb2-96" aria-hidden="true" tabindex="-1"></a>      Plot<span class="op">.</span><span class="fu">line</span>(lowPts<span class="op">,</span> { <span class="dt">x</span><span class="op">:</span> <span class="st">"u"</span><span class="op">,</span> <span class="dt">y</span><span class="op">:</span> <span class="st">"y"</span><span class="op">,</span> <span class="dt">stroke</span><span class="op">:</span> <span class="st">"#dc2626"</span><span class="op">,</span> <span class="dt">strokeWidth</span><span class="op">:</span> <span class="fl">1.8</span> })</span>
+<span id="cb2-97"><a href="#cb2-97" aria-hidden="true" tabindex="-1"></a>    ]</span>
+<span id="cb2-98"><a href="#cb2-98" aria-hidden="true" tabindex="-1"></a>  })<span class="op">;</span></span>
+<span id="cb2-99"><a href="#cb2-99" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-100"><a href="#cb2-100" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> lowCanvas <span class="op">=</span> <span class="fu">makeGratingCanvas</span>(freq_low)<span class="op">;</span></span>
+<span id="cb2-101"><a href="#cb2-101" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> highCanvas <span class="op">=</span> <span class="fu">makeGratingCanvas</span>(freq_high)<span class="op">;</span></span>
+<span id="cb2-102"><a href="#cb2-102" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-103"><a href="#cb2-103" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> <span class="fu">html</span><span class="vs">`&lt;div style="display: flex; flex-direction: column; gap: 6px; margin-top: 6px;"&gt;</span></span>
+<span id="cb2-104"><a href="#cb2-104" aria-hidden="true" tabindex="-1"></a><span class="vs">    &lt;div style="font-size: 0.88rem; font-weight: 600; color: #b91c1c; display: flex; justify-content: space-between;"&gt;</span></span>
+<span id="cb2-105"><a href="#cb2-105" aria-hidden="true" tabindex="-1"></a><span class="vs">      &lt;span&gt;Low spatial frequency (</span><span class="sc">${</span>freq_low<span class="sc">}</span><span class="vs"> cycles)&lt;/span&gt;</span></span>
+<span id="cb2-106"><a href="#cb2-106" aria-hidden="true" tabindex="-1"></a><span class="vs">      &lt;span style="font-weight: 400; color: #475569;"&gt;Contrast: </span><span class="sc">${</span>(c_min <span class="op">*</span> <span class="dv">100</span>)<span class="op">.</span><span class="fu">toFixed</span>(<span class="dv">0</span>)<span class="sc">}</span><span class="vs">% &amp;rarr; </span><span class="sc">${</span>(c_max <span class="op">*</span> <span class="dv">100</span>)<span class="op">.</span><span class="fu">toFixed</span>(<span class="dv">0</span>)<span class="sc">}</span><span class="vs">%&lt;/span&gt;</span></span>
+<span id="cb2-107"><a href="#cb2-107" aria-hidden="true" tabindex="-1"></a><span class="vs">    &lt;/div&gt;</span></span>
+<span id="cb2-108"><a href="#cb2-108" aria-hidden="true" tabindex="-1"></a><span class="vs">    </span><span class="sc">${</span>lowCanvas<span class="sc">}</span></span>
+<span id="cb2-109"><a href="#cb2-109" aria-hidden="true" tabindex="-1"></a><span class="vs">    &lt;div style="border-left: 1px solid #e2e8f0; border-right: 1px solid #e2e8f0; padding: 2px 0;"&gt;</span></span>
+<span id="cb2-110"><a href="#cb2-110" aria-hidden="true" tabindex="-1"></a><span class="vs">      </span><span class="sc">${</span>tracePlot<span class="sc">}</span></span>
+<span id="cb2-111"><a href="#cb2-111" aria-hidden="true" tabindex="-1"></a><span class="vs">    &lt;/div&gt;</span></span>
+<span id="cb2-112"><a href="#cb2-112" aria-hidden="true" tabindex="-1"></a><span class="vs">    &lt;div style="font-size: 0.88rem; font-weight: 600; color: #1d4ed8; display: flex; justify-content: space-between; margin-top: 2px;"&gt;</span></span>
+<span id="cb2-113"><a href="#cb2-113" aria-hidden="true" tabindex="-1"></a><span class="vs">      &lt;span&gt;High spatial frequency (</span><span class="sc">${</span>freq_high<span class="sc">}</span><span class="vs"> cycles)&lt;/span&gt;</span></span>
+<span id="cb2-114"><a href="#cb2-114" aria-hidden="true" tabindex="-1"></a><span class="vs">      &lt;span style="font-weight: 400; color: #475569;"&gt;Same physical contrast ramp&lt;/span&gt;</span></span>
+<span id="cb2-115"><a href="#cb2-115" aria-hidden="true" tabindex="-1"></a><span class="vs">    &lt;/div&gt;</span></span>
+<span id="cb2-116"><a href="#cb2-116" aria-hidden="true" tabindex="-1"></a><span class="vs">    </span><span class="sc">${</span>highCanvas<span class="sc">}</span></span>
+<span id="cb2-117"><a href="#cb2-117" aria-hidden="true" tabindex="-1"></a><span class="vs">  &lt;/div&gt;`</span><span class="op">;</span></span>
+<span id="cb2-118"><a href="#cb2-118" aria-hidden="true" tabindex="-1"></a>}</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display">
+<div id="ojs-cell-2" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+</div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-compression-contrast-ramp-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;34.1: Physical versus perceived contrast modulation at low and high spatial frequencies. Both gratings share the same linear contrast envelope increasing from left to right (shown by the red and blue 1D traces in the middle panel). Use the sliders in the HTML version to adjust the low and high spatial frequencies and the minimum and maximum contrast levels.
+</figcaption>
+</figure>
+</div>
 </section>
 <section id="color-management" class="level2" data-number="34.3">
 <h2 data-number="34.3" class="anchored" data-anchor-id="color-management"><span class="header-section-number">34.3</span> Color management</h2>
@@ -666,6 +886,17 @@ Last updated: December 3, 2025
 </section>
 
 </main> <!-- /main -->
+<script type="ojs-module-contents">
+eyJjb250ZW50cyI6W3sibWV0aG9kTmFtZSI6ImludGVycHJldCIsImNlbGxOYW1lIjoib2pzLWNlbGwtMSIsImlubGluZSI6ZmFsc2UsInNvdXJjZSI6InZpZXdvZiBjb21wX2NvbnRyb2xzID0gSW5wdXRzLmZvcm0oe1xuICBmcmVxX2xvdzogSW5wdXRzLnJhbmdlKFsyLCAzNV0sIHtcbiAgICB2YWx1ZTogMTIsXG4gICAgc3RlcDogMSxcbiAgICBsYWJlbDogXCJMb3cgZnJlcSAoY3ljbGVzKVwiXG4gIH0pLFxuICBmcmVxX2hpZ2g6IElucHV0cy5yYW5nZShbMzAsIDE4MF0sIHtcbiAgICB2YWx1ZTogOTUsXG4gICAgc3RlcDogNSxcbiAgICBsYWJlbDogXCJIaWdoIGZyZXEgKGN5Y2xlcylcIlxuICB9KSxcbiAgY19taW46IElucHV0cy5yYW5nZShbMC4wLCAwLjNdLCB7XG4gICAgdmFsdWU6IDAuMDIsXG4gICAgc3RlcDogMC4wMSxcbiAgICBsYWJlbDogXCJNaW4gY29udHJhc3RcIlxuICB9KSxcbiAgY19tYXg6IElucHV0cy5yYW5nZShbMC4yLCAxLjBdLCB7XG4gICAgdmFsdWU6IDAuOTAsXG4gICAgc3RlcDogMC4wMixcbiAgICBsYWJlbDogXCJNYXggY29udHJhc3RcIlxuICB9KVxufSwge1xuICB0ZW1wbGF0ZTogaW5wdXRzID0+IGh0bWxgPGRpdiBzdHlsZT1cIlxuICAgIGRpc3BsYXk6IGdyaWQ7XG4gICAgZ3JpZC10ZW1wbGF0ZS1jb2x1bW5zOiByZXBlYXQoYXV0by1maXQsIG1pbm1heCgyNjBweCwgMWZyKSk7XG4gICAgZ2FwOiA2cHggMjBweDtcbiAgICBiYWNrZ3JvdW5kOiAjZjhmYWZjO1xuICAgIGJvcmRlcjogMXB4IHNvbGlkICNlMmU4ZjA7XG4gICAgYm9yZGVyLXJhZGl1czogNnB4O1xuICAgIHBhZGRpbmc6IDhweCAxMnB4O1xuICAgIG1hcmdpbi1ib3R0b206IDZweDtcbiAgICAtLWxhYmVsLXdpZHRoOiAxMTVweDtcbiAgXCI+XG4gICAgJHtpbnB1dHMuZnJlcV9sb3d9XG4gICAgJHtpbnB1dHMuZnJlcV9oaWdofVxuICAgICR7aW5wdXRzLmNfbWlufVxuICAgICR7aW5wdXRzLmNfbWF4fVxuICA8L2Rpdj5gXG59KVxuIn0seyJtZXRob2ROYW1lIjoiaW50ZXJwcmV0IiwiY2VsbE5hbWUiOiJvanMtY2VsbC0yIiwiaW5saW5lIjpmYWxzZSwic291cmNlIjoiY29tcF9ncmF0aW5nX3ZpZXcgPSB7XG4gIGNvbnN0IHsgZnJlcV9sb3csIGZyZXFfaGlnaCwgY19taW4sIGNfbWF4IH0gPSBjb21wX2NvbnRyb2xzO1xuICBjb25zdCBXID0gTWF0aC5tYXgoNTQwLCBNYXRoLm1pbig4MjAsIE1hdGguZmxvb3Iod2lkdGggfHwgNzIwKSkpO1xuICBjb25zdCBIX2JhciA9IDg0O1xuICBjb25zdCBIX3Bsb3QgPSAxNDg7XG5cbiAgZnVuY3Rpb24gbWFrZUdyYXRpbmdDYW52YXMoZnJlcSkge1xuICAgIGNvbnN0IGNhbnZhcyA9IGRvY3VtZW50LmNyZWF0ZUVsZW1lbnQoXCJjYW52YXNcIik7XG4gICAgY2FudmFzLndpZHRoID0gVztcbiAgICBjYW52YXMuaGVpZ2h0ID0gSF9iYXI7XG4gICAgY2FudmFzLnN0eWxlLndpZHRoID0gXCIxMDAlXCI7XG4gICAgY2FudmFzLnN0eWxlLmhlaWdodCA9IGAke0hfYmFyfXB4YDtcbiAgICBjYW52YXMuc3R5bGUuZGlzcGxheSA9IFwiYmxvY2tcIjtcbiAgICBjYW52YXMuc3R5bGUuYm9yZGVyUmFkaXVzID0gXCIzcHhcIjtcbiAgICBjYW52YXMuc3R5bGUuYm9yZGVyID0gXCIxcHggc29saWQgI2NiZDVlMVwiO1xuXG4gICAgY29uc3QgY3R4ID0gY2FudmFzLmdldENvbnRleHQoXCIyZFwiKTtcbiAgICBjb25zdCBpbWdEYXRhID0gY3R4LmNyZWF0ZUltYWdlRGF0YShXLCBIX2Jhcik7XG4gICAgY29uc3QgZGF0YSA9IGltZ0RhdGEuZGF0YTtcblxuICAgIGNvbnN0IHJvd0dyYXkgPSBuZXcgVWludDhDbGFtcGVkQXJyYXkoVyk7XG4gICAgZm9yIChsZXQgeCA9IDA7IHggPCBXOyB4KyspIHtcbiAgICAgIGNvbnN0IHUgPSB4IC8gKFcgLSAxKTtcbiAgICAgIGNvbnN0IGVudiA9IGNfbWluICsgKGNfbWF4IC0gY19taW4pICogdTtcbiAgICAgIGNvbnN0IHZhbCA9IDAuNSArIDAuNSAqIGVudiAqIE1hdGguc2luKDIgKiBNYXRoLlBJICogZnJlcSAqIHUpO1xuICAgICAgLy8gQXBwbHkgc3RhbmRhcmQgc1JHQiBjb21wYW5kaW5nIHNvIHBoeXNpY2FsIGx1bWluYW5jZSBtb2R1bGF0aW9uIGlzIGxpbmVhclxuICAgICAgY29uc3QgY2xhbXBlZCA9IE1hdGgubWF4KDAsIE1hdGgubWluKDEsIHZhbCkpO1xuICAgICAgY29uc3Qgc3JnYiA9IGNsYW1wZWQgPD0gMC4wMDMxMzA4XG4gICAgICAgID8gMTIuOTIgKiBjbGFtcGVkXG4gICAgICAgIDogMS4wNTUgKiBNYXRoLnBvdyhjbGFtcGVkLCAxIC8gMi40KSAtIDAuMDU1O1xuICAgICAgcm93R3JheVt4XSA9IE1hdGgucm91bmQoc3JnYiAqIDI1NSk7XG4gICAgfVxuXG4gICAgZm9yIChsZXQgeSA9IDA7IHkgPCBIX2JhcjsgeSsrKSB7XG4gICAgICBjb25zdCByb3dPZmZzZXQgPSB5ICogVyAqIDQ7XG4gICAgICBmb3IgKGxldCB4ID0gMDsgeCA8IFc7IHgrKykge1xuICAgICAgICBjb25zdCBnID0gcm93R3JheVt4XTtcbiAgICAgICAgY29uc3QgaWR4ID0gcm93T2Zmc2V0ICsgeCAqIDQ7XG4gICAgICAgIGRhdGFbaWR4XSA9IGc7XG4gICAgICAgIGRhdGFbaWR4ICsgMV0gPSBnO1xuICAgICAgICBkYXRhW2lkeCArIDJdID0gZztcbiAgICAgICAgZGF0YVtpZHggKyAzXSA9IDI1NTtcbiAgICAgIH1cbiAgICB9XG4gICAgY3R4LnB1dEltYWdlRGF0YShpbWdEYXRhLCAwLCAwKTtcbiAgICByZXR1cm4gY2FudmFzO1xuICB9XG5cbiAgLy8gU2FtcGxlIDFEIHdhdmVmb3JtIGRhdGEgZm9yIHRoZSBtaWRkbGUgdHJhY2UgcGFuZWxcbiAgY29uc3QgTl9wdHMgPSBNYXRoLm1heCgxMjAwLCBmcmVxX2hpZ2ggKiAxNik7XG4gIGNvbnN0IGxvd1B0cyA9IFtdO1xuICBjb25zdCBoaWdoUHRzID0gW107XG4gIGNvbnN0IGVudlRvcCA9IFtdO1xuICBjb25zdCBlbnZCb3QgPSBbXTtcblxuICBmb3IgKGxldCBpID0gMDsgaSA8PSBOX3B0czsgaSsrKSB7XG4gICAgY29uc3QgdSA9IGkgLyBOX3B0cztcbiAgICBjb25zdCBlbnYgPSBjX21pbiArIChjX21heCAtIGNfbWluKSAqIHU7XG4gICAgbG93UHRzLnB1c2goeyB1LCB5OiBlbnYgKiBNYXRoLnNpbigyICogTWF0aC5QSSAqIGZyZXFfbG93ICogdSkgfSk7XG4gICAgaGlnaFB0cy5wdXNoKHsgdSwgeTogZW52ICogTWF0aC5zaW4oMiAqIE1hdGguUEkgKiBmcmVxX2hpZ2ggKiB1KSB9KTtcbiAgICBpZiAoaSAlIDggPT09IDAgfHwgaSA9PT0gTl9wdHMpIHtcbiAgICAgIGVudlRvcC5wdXNoKHsgdSwgeTogZW52IH0pO1xuICAgICAgZW52Qm90LnB1c2goeyB1LCB5OiAtZW52IH0pO1xuICAgIH1cbiAgfVxuXG4gIGNvbnN0IHRyYWNlUGxvdCA9IFBsb3QucGxvdCh7XG4gICAgd2lkdGg6IFcsXG4gICAgaGVpZ2h0OiBIX3Bsb3QsXG4gICAgbWFyZ2luTGVmdDogMCxcbiAgICBtYXJnaW5SaWdodDogMCxcbiAgICBtYXJnaW5Ub3A6IDgsXG4gICAgbWFyZ2luQm90dG9tOiA0MCxcbiAgICBzdHlsZToge1xuICAgICAgY29sb3I6IFwiIzFmMjkzN1wiLFxuICAgICAgZm9udFNpemU6IFwiMTJweFwiLFxuICAgICAgZm9udEZhbWlseTogXCJzeXN0ZW0tdWksIHNhbnMtc2VyaWZcIixcbiAgICAgIGJhY2tncm91bmQ6IFwiI2ZmZmZmZlwiXG4gICAgfSxcbiAgICB4OiB7XG4gICAgICBkb21haW46IFswLCAxXSxcbiAgICAgIGxhYmVsOiBcIk5vcm1hbGl6ZWQgcG9zaXRpb24gYWxvbmcgcmFtcCAoaW5jcmVhc2luZyBwaHlzaWNhbCBjb250cmFzdCDihpIpXCIsXG4gICAgICBsYWJlbEFuY2hvcjogXCJjZW50ZXJcIixcbiAgICAgIGxhYmVsT2Zmc2V0OiAzNCxcbiAgICAgIHRpY2tzOiBbMCwgMC4yNSwgMC41LCAwLjc1LCAxLjBdLFxuICAgICAgdGlja0Zvcm1hdDogZCA9PiBkLnRvRml4ZWQoMilcbiAgICB9LFxuICAgIHk6IHtcbiAgICAgIGRvbWFpbjogWy0xLjA1LCAxLjA1XSxcbiAgICAgIGF4aXM6IG51bGxcbiAgICB9LFxuICAgIG1hcmtzOiBbXG4gICAgICBQbG90LnJ1bGVZKFswXSwgeyBzdHJva2U6IFwiI2NiZDVlMVwiLCBzdHJva2VXaWR0aDogMSB9KSxcbiAgICAgIFBsb3QubGluZShlbnZUb3AsIHsgeDogXCJ1XCIsIHk6IFwieVwiLCBzdHJva2U6IFwiIzk0YTNiOFwiLCBzdHJva2VEYXNoYXJyYXk6IFwiNCw0XCIsIHN0cm9rZVdpZHRoOiAxLjIgfSksXG4gICAgICBQbG90LmxpbmUoZW52Qm90LCB7IHg6IFwidVwiLCB5OiBcInlcIiwgc3Ryb2tlOiBcIiM5NGEzYjhcIiwgc3Ryb2tlRGFzaGFycmF5OiBcIjQsNFwiLCBzdHJva2VXaWR0aDogMS4yIH0pLFxuICAgICAgUGxvdC5saW5lKGhpZ2hQdHMsIHsgeDogXCJ1XCIsIHk6IFwieVwiLCBzdHJva2U6IFwiIzNiODJmNlwiLCBzdHJva2VPcGFjaXR5OiAwLjU1LCBzdHJva2VXaWR0aDogMS4wIH0pLFxuICAgICAgUGxvdC5saW5lKGxvd1B0cywgeyB4OiBcInVcIiwgeTogXCJ5XCIsIHN0cm9rZTogXCIjZGMyNjI2XCIsIHN0cm9rZVdpZHRoOiAxLjggfSlcbiAgICBdXG4gIH0pO1xuXG4gIGNvbnN0IGxvd0NhbnZhcyA9IG1ha2VHcmF0aW5nQ2FudmFzKGZyZXFfbG93KTtcbiAgY29uc3QgaGlnaENhbnZhcyA9IG1ha2VHcmF0aW5nQ2FudmFzKGZyZXFfaGlnaCk7XG5cbiAgcmV0dXJuIGh0bWxgPGRpdiBzdHlsZT1cImRpc3BsYXk6IGZsZXg7IGZsZXgtZGlyZWN0aW9uOiBjb2x1bW47IGdhcDogNnB4OyBtYXJnaW4tdG9wOiA2cHg7XCI+XG4gICAgPGRpdiBzdHlsZT1cImZvbnQtc2l6ZTogMC44OHJlbTsgZm9udC13ZWlnaHQ6IDYwMDsgY29sb3I6ICNiOTFjMWM7IGRpc3BsYXk6IGZsZXg7IGp1c3RpZnktY29udGVudDogc3BhY2UtYmV0d2VlbjtcIj5cbiAgICAgIDxzcGFuPkxvdyBzcGF0aWFsIGZyZXF1ZW5jeSAoJHtmcmVxX2xvd30gY3ljbGVzKTwvc3Bhbj5cbiAgICAgIDxzcGFuIHN0eWxlPVwiZm9udC13ZWlnaHQ6IDQwMDsgY29sb3I6ICM0NzU1Njk7XCI+Q29udHJhc3Q6ICR7KGNfbWluICogMTAwKS50b0ZpeGVkKDApfSUgJnJhcnI7ICR7KGNfbWF4ICogMTAwKS50b0ZpeGVkKDApfSU8L3NwYW4+XG4gICAgPC9kaXY+XG4gICAgJHtsb3dDYW52YXN9XG4gICAgPGRpdiBzdHlsZT1cImJvcmRlci1sZWZ0OiAxcHggc29saWQgI2UyZThmMDsgYm9yZGVyLXJpZ2h0OiAxcHggc29saWQgI2UyZThmMDsgcGFkZGluZzogMnB4IDA7XCI+XG4gICAgICAke3RyYWNlUGxvdH1cbiAgICA8L2Rpdj5cbiAgICA8ZGl2IHN0eWxlPVwiZm9udC1zaXplOiAwLjg4cmVtOyBmb250LXdlaWdodDogNjAwOyBjb2xvcjogIzFkNGVkODsgZGlzcGxheTogZmxleDsganVzdGlmeS1jb250ZW50OiBzcGFjZS1iZXR3ZWVuOyBtYXJnaW4tdG9wOiAycHg7XCI+XG4gICAgICA8c3Bhbj5IaWdoIHNwYXRpYWwgZnJlcXVlbmN5ICgke2ZyZXFfaGlnaH0gY3ljbGVzKTwvc3Bhbj5cbiAgICAgIDxzcGFuIHN0eWxlPVwiZm9udC13ZWlnaHQ6IDQwMDsgY29sb3I6ICM0NzU1Njk7XCI+U2FtZSBwaHlzaWNhbCBjb250cmFzdCByYW1wPC9zcGFuPlxuICAgIDwvZGl2PlxuICAgICR7aGlnaENhbnZhc31cbiAgPC9kaXY+YDtcbn1cbiJ9LHsibWV0aG9kTmFtZSI6ImludGVycHJldFF1aWV0Iiwic291cmNlIjoic2hpbnlJbnB1dCgnY29tcF9jb250cm9scycpIn1dfQ==
+</script>
+<script type="module">
+if (window.location.protocol === "file:") { alert("The OJS runtime does not work with file:// URLs. Please use a web server to view this document."); }
+window._ojs.paths.runtimeToDoc = "../../chapters";
+window._ojs.paths.runtimeToRoot = "../..";
+window._ojs.paths.docToRoot = "..";
+window._ojs.selfContained = false;
+window._ojs.runtime.interpretFromScriptTags();
+</script>
 <script id="quarto-html-after-body" type="application/javascript">
 window.document.addEventListener("DOMContentLoaded", function (event) {
   const toggleBodyColorMode = (bsSheetEl) => {

@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-11-09">
+<meta name="dcterms.date" content="2026-11-29">
 <meta name="description" content="An integrated overview of image systems, from physical scene formation through sensors, optics, and human vision.">
 
 <title>27&nbsp; Spatial pattern sensitivity and metrics – Foundations of Image Systems Engineering</title>
@@ -22,7 +22,26 @@ ul.task-list li input[type="checkbox"] {
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
 }
-</style>
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
 
 
 <script src="../site_libs/quarto-nav/quarto-nav.js"></script>
@@ -598,17 +617,18 @@ window.Quarto = {
    
   <ul>
   <li><a href="#sec-human-metrics-overview" id="toc-sec-human-metrics-overview" class="nav-link active" data-scroll-target="#sec-human-metrics-overview"><span class="header-section-number">27.1</span> Spatial metrics overview</a></li>
-  <li><a href="#sec-human-csf" id="toc-sec-human-csf" class="nav-link" data-scroll-target="#sec-human-csf"><span class="header-section-number">27.2</span> Spatial sensitivity in the transform domain</a>
+  <li><a href="#digital-twins" id="toc-digital-twins" class="nav-link" data-scroll-target="#digital-twins"><span class="header-section-number">27.2</span> Digital twins</a></li>
+  <li><a href="#sec-human-csf" id="toc-sec-human-csf" class="nav-link" data-scroll-target="#sec-human-csf"><span class="header-section-number">27.3</span> Spatial sensitivity in the transform domain</a>
   <ul class="collapse">
-  <li><a href="#sec-contrast-sensitivity" id="toc-sec-contrast-sensitivity" class="nav-link" data-scroll-target="#sec-contrast-sensitivity"><span class="header-section-number">27.2.1</span> Contrast sensitivity functions (CSF)</a></li>
-  <li><a href="#sec-vernier-acuity" id="toc-sec-vernier-acuity" class="nav-link" data-scroll-target="#sec-vernier-acuity"><span class="header-section-number">27.2.2</span> Vernier acuity</a></li>
+  <li><a href="#sec-contrast-sensitivity" id="toc-sec-contrast-sensitivity" class="nav-link" data-scroll-target="#sec-contrast-sensitivity"><span class="header-section-number">27.3.1</span> Contrast sensitivity functions (CSF)</a></li>
+  <li><a href="#sec-vernier-acuity" id="toc-sec-vernier-acuity" class="nav-link" data-scroll-target="#sec-vernier-acuity"><span class="header-section-number">27.3.2</span> Vernier acuity</a></li>
   </ul></li>
-  <li><a href="#sec-human-spatial-quality-metrics" id="toc-sec-human-spatial-quality-metrics" class="nav-link" data-scroll-target="#sec-human-spatial-quality-metrics"><span class="header-section-number">27.3</span> Spatial image quality metrics</a>
+  <li><a href="#sec-human-spatial-quality-metrics" id="toc-sec-human-spatial-quality-metrics" class="nav-link" data-scroll-target="#sec-human-spatial-quality-metrics"><span class="header-section-number">27.4</span> Spatial image quality metrics</a>
   <ul class="collapse">
-  <li><a href="#classical-single-channel-metrics" id="toc-classical-single-channel-metrics" class="nav-link" data-scroll-target="#classical-single-channel-metrics"><span class="header-section-number">27.3.1</span> Classical single-channel metrics</a></li>
-  <li><a href="#modern-structural-and-perceptual-metrics" id="toc-modern-structural-and-perceptual-metrics" class="nav-link" data-scroll-target="#modern-structural-and-perceptual-metrics"><span class="header-section-number">27.3.2</span> Modern structural and perceptual metrics</a></li>
+  <li><a href="#classical-single-channel-metrics" id="toc-classical-single-channel-metrics" class="nav-link" data-scroll-target="#classical-single-channel-metrics"><span class="header-section-number">27.4.1</span> Classical single-channel metrics</a></li>
+  <li><a href="#modern-structural-and-perceptual-metrics" id="toc-modern-structural-and-perceptual-metrics" class="nav-link" data-scroll-target="#modern-structural-and-perceptual-metrics"><span class="header-section-number">27.4.2</span> Modern structural and perceptual metrics</a></li>
   </ul></li>
-  <li><a href="#sec-human-temporal-metrics" id="toc-sec-human-temporal-metrics" class="nav-link" data-scroll-target="#sec-human-temporal-metrics"><span class="header-section-number">27.4</span> Temporal sensitivity and metrics</a></li>
+  <li><a href="#sec-human-temporal-metrics" id="toc-sec-human-temporal-metrics" class="nav-link" data-scroll-target="#sec-human-temporal-metrics"><span class="header-section-number">27.5</span> Temporal sensitivity and metrics</a></li>
   </ul>
 </nav>
     </div>
@@ -628,7 +648,7 @@ window.Quarto = {
     <div>
     <div class="quarto-title-meta-heading">Published</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">November 9, 2026</p>
+      <p class="date">November 29, 2026</p>
     </div>
   </div>
   
@@ -654,23 +674,25 @@ Work in Progress
 <div class="callout-body-container callout-body">
 <p>Suggestions of all kinds for this book draft are welcome — whether it’s fixing small errors, raising bigger questions, or offering new perspectives. Please share comments through <a href="https://github.com/wandell/FISE-git/issues" target="_blank">GitHub Issues</a>. To make feedback easier to address, please point to the section you have in mind — by section number or a short snippet of text.</p>
 <!--
-Last updated: November 9, 2026
+Last updated: November 29, 2026
 !-->
 </div>
 </div>
 </div>
 <section id="sec-human-metrics-overview" class="level2" data-number="27.1">
 <h2 data-number="27.1" class="anchored" data-anchor-id="sec-human-metrics-overview"><span class="header-section-number">27.1</span> Spatial metrics overview</h2>
-<p>How can we evaluate the design of a camera? Lord Kelvin put it in that lovely style of the British upper crust</p>
+<p>How can we evaluate the design of an image system? Lord Kelvin wrote about engineering and physics in general, when we wrote</p>
 <blockquote class="blockquote">
-<p>when you can measure what you are speaking about, and express it in numbers, you know something about it; but when you cannot measure it, when you cannot express it in numbers, your knowledge is of a meagre and unsatisfactory kind (Popular Lectures and Addresses “Electrical Units of Measurement” (1889).)</p>
+<p>when you can measure what you are speaking about, and express it in numbers, you know something about it; but when you cannot measure it, when you cannot express it in numbers, your knowledge is of a meagre and unsatisfactory kind (<span class="citation" data-cites="thomson1889-presidential-address">Thomson (<a href="references.html#ref-thomson1889-presidential-address" role="doc-biblioref">1889</a>)</span>)</p>
 </blockquote>
-<!--
-Thomson, W. (1891). Popular Lectures and Addresses (Vol. 1, 2nd ed., pp. 80–81). Macmillan and Co.
--->
-<p><strong>Goodhart’s Law</strong> as a warning: <em>“When a measure becomes a target, it ceases to be a good measure.”</em></p>
-<p>The answer depends on your intended use. If the camera is intended to create images that people see, then the design must be guided by the capabilities and limits of the human eye. If the camera serves as input to a robot, or a self-driving car, or a medical image diagnostic system, we expect the camera’s design to be evaluated by how well it assists those systems.</p>
+<p>Like all good things, one might also overdo it. We have as a counterpoint <strong>Goodhart’s Law:</strong> <em>“When a measure becomes a target, it ceases to be a good measure.”</em></p>
+<p>A variant on this is that one should choose the right measure, and I think it is clear that the choice of a measure should depend on the intended use. Many of the measures we have introduced in the prior chapters are not measures of the image system, but just measures of its components. When it comes to considering imaging systems, the requirements for astronomy, robotics and consumer photography differ from one another.</p>
+<p>In this section we consider the spatial resolution requirements for consumer photography systems. The design of these systems is naturally guided by the capabilities and limits of the human eye, which we have been reviewing. If the image system delivers signals to a robot, or an autonomous driving system, or a medical diagnostic system, the design must be evaluated in other ways.</p>
+</section>
+<section id="digital-twins" class="level2" data-number="27.2">
+<h2 data-number="27.2" class="anchored" data-anchor-id="digital-twins"><span class="header-section-number">27.2</span> Digital twins</h2>
 <p>Engineering progress relies on measurement. Improving a system is an iterative process that involves a loop of designing, measuring, and redesigning. Consequently, performance metrics are fundamental to nearly all engineering disciplines.</p>
+<p><em>Schade discussion here</em></p>
 <p>It is also a common principle that systems of even moderate complexity have more than one performance measure. We are often forced to make trade-offs, for example, between a system’s speed and its accuracy. We see this in modern AI systems that offer a choice between a ‘fast’ mode and a more thorough ‘thinking’ mode.</p>
 <p>Imaging systems are no different. They present numerous trade-offs. For instance, increasing a sensor’s spatial resolution can reduce the number of photons captured per pixel, thus lowering the signal-to-noise ratio (SNR). Conversely, increasing SNR by using wider color filter bandwidths may reduce color accuracy.</p>
 <p>When there is only one parameter to optimize, assessing system design is straightforward. However, most systems involve optimizing multiple parameters simultaneously. A design change might improve some metrics while degrading others, making it difficult to determine an overall improvement.</p>
@@ -679,15 +701,15 @@ Thomson, W. (1891). Popular Lectures and Addresses (Vol. 1, 2nd ed., pp. 80–81
 <p>In the image processing section, I introduce a number of image systems metrics that are designed to evaluate the system and its components directly (<a href="imgprocessing-04-metrics.html#sec-imgprocessing-metrics-overview" class="quarto-xref"><span>Section 36.1</span></a>). Those metrics might assess the signal-to-noise (SNR) of a pixel, or the MTF of a lens.</p>
 <p>In this chapter and in <a href="human-06-color-metrics.html" class="quarto-xref"><span>Chapter 29</span></a>, I review metrics that are designed with the human viewer in mind: How sharp will the image appear? Will the noise be visible? Do the colors in the rendering match those in the original? This chapter covers spatial pattern sensitivity and metrics that depend on spatial (and temporal) image properties, such as sharpness, contrast sensitivity, and noise visibility. After we develop the principles of human wavelength encoding (<a href="human-05-wavelength-encoding.html" class="quarto-xref"><span>Chapter 28</span></a>), <a href="human-06-color-metrics.html" class="quarto-xref"><span>Chapter 29</span></a> covers color representations, CIELAB, and Spatial-CIELAB (S-CIELAB).</p>
 </section>
-<section id="sec-human-csf" class="level2" data-number="27.2">
-<h2 data-number="27.2" class="anchored" data-anchor-id="sec-human-csf"><span class="header-section-number">27.2</span> Spatial sensitivity in the transform domain</h2>
+<section id="sec-human-csf" class="level2" data-number="27.3">
+<h2 data-number="27.3" class="anchored" data-anchor-id="sec-human-csf"><span class="header-section-number">27.3</span> Spatial sensitivity in the transform domain</h2>
 <p>The usefulness of the analyses in the transform domain, in engineering generally and optics specifically, led vision scientists to ask whether measurements using harmonics could be useful for understanding and characterizing the human visual system. Perhaps the first person to see the potential application was the image systems engineer Otto Schade. This is the person who developed the concept of the modulation transfer function (MTF) for image systems engineering questions (<a href="optics-08-linear-transform.html#sec-MTF" class="quarto-xref"><span>Section 14.4.2</span></a>).</p>
 <p>I created four Google docs with historical information about CSF measurements, how to download the historical data, and how to imlement the modern models of the historical and more modern data. Integrate those pages here and write some Matlab scripts to create figures.</p>
 <p>Show the data he collected of the CSF (1/MTF) he measured that I include in FOV. Maybe in the human spatial encoding chapter.</p>
 <p>The use of harmonics to probe the visual system is quite different from their use in studying typical systems. At many points in this volume I have pointed out that harmonics are particularly valuable stimuli for space-invariant linear systems <a href="appendix-02-spaceinvariance.html" class="quarto-xref"><span>Chapter 39</span></a>. These systems have an input and an output. THe use of harmonic stimuli in human vision faces two significant limitations. First, as we have just seen, the system is not at all space-invariant (<a href="human-03-retinal-encoding.html#fig-cone-mosaic-density" class="quarto-xref">Figure&nbsp;<span>26.7</span></a>). It is justifiable to use harmonics as special stimuli over small regions of the retina, which can be close to space-invariant. Stimuli that span more than a degree or two will not have the special property (harmonics being nearly eigenfunctions) that make them so useful in systems analysis.</p>
 <p>Second, even at the earliest stages of vision the neural encoding is not restricted to a single system.</p>
-<section id="sec-contrast-sensitivity" class="level3" data-number="27.2.1">
-<h3 data-number="27.2.1" class="anchored" data-anchor-id="sec-contrast-sensitivity"><span class="header-section-number">27.2.1</span> Contrast sensitivity functions (CSF)</h3>
+<section id="sec-contrast-sensitivity" class="level3" data-number="27.3.1">
+<h3 data-number="27.3.1" class="anchored" data-anchor-id="sec-contrast-sensitivity"><span class="header-section-number">27.3.1</span> Contrast sensitivity functions (CSF)</h3>
 <p>Optical scientists use both the space domain (PSF) and the transform domain (MTF) to study their system, and vision scientists use both domains as well. The nonuniformity of the optical blur, coupled with the nonuniformity of the cone spatial sampling, imply that shift-invariant methods only make sense over patches of the visual field. As a result, the carefully controlled harmonics used in vision experiments are modulated over relatively small regions of space.</p>
 <p>There are several ways in which this modulation is accomplished in experiments, though perhaps the most common is to use a <strong>Gabor function</strong>; named after Denis Gabor, the Nobel Laureate credited with the discovery of the laser.</p>
 <p><span id="eq-gabor-function"><span class="math display">\[
@@ -703,8 +725,8 @@ g(x,y) &amp;= \exp\!\left(
 <p>Show classic contrast sensitivity functions (CSF) measured with Gabor patches shown here.</p>
 <p>Note: Should we adjust <span class="math inline">\(f\)</span> and <span class="math inline">\(\sigma\)</span> together, or should we fix <span class="math inline">\(\sigma\)</span> and adjust <span class="math inline">\(f\)</span> on its own. Thinking about the space-variant part of the human visual system, we realize both are important parameters.</p>
 </section>
-<section id="sec-vernier-acuity" class="level3" data-number="27.2.2">
-<h3 data-number="27.2.2" class="anchored" data-anchor-id="sec-vernier-acuity"><span class="header-section-number">27.2.2</span> Vernier acuity</h3>
+<section id="sec-vernier-acuity" class="level3" data-number="27.3.2">
+<h3 data-number="27.3.2" class="anchored" data-anchor-id="sec-vernier-acuity"><span class="header-section-number">27.3.2</span> Vernier acuity</h3>
 <p>Gerald and Suzanne lead the discussion of Vernier acuity.</p>
 <div class="callout callout-style-default callout-note callout-titled" title="Pierre Vernier">
 <div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
@@ -737,8 +759,8 @@ Figure&nbsp;27.1: Pierre Vernier.
 </div>
 </section>
 </section>
-<section id="sec-human-spatial-quality-metrics" class="level2" data-number="27.3">
-<h2 data-number="27.3" class="anchored" data-anchor-id="sec-human-spatial-quality-metrics"><span class="header-section-number">27.3</span> Spatial image quality metrics</h2>
+<section id="sec-human-spatial-quality-metrics" class="level2" data-number="27.4">
+<h2 data-number="27.4" class="anchored" data-anchor-id="sec-human-spatial-quality-metrics"><span class="header-section-number">27.4</span> Spatial image quality metrics</h2>
 <p>I have links to both original measurements, modern measurements (Standard Spatial Observer), and many commercial versions of spatial metrics that are implemented in ISETCam. This section will describe those.</p>
 <!--
 Material collected for incorporating here.  There are even some tables describing many of the metrics.  Helped from FISE-Human, I think.  Maybe Gemini, too, not sure.
@@ -776,13 +798,13 @@ This single number, $J$, is expressed in "Just Noticeable Differences" (JNDs) an
 
 Does Peter B. Barten and the Square-root integral model sound like what you were thinking of?
 -->
-<section id="classical-single-channel-metrics" class="level3" data-number="27.3.1">
-<h3 data-number="27.3.1" class="anchored" data-anchor-id="classical-single-channel-metrics"><span class="header-section-number">27.3.1</span> Classical single-channel metrics</h3>
+<section id="classical-single-channel-metrics" class="level3" data-number="27.4.1">
+<h3 data-number="27.4.1" class="anchored" data-anchor-id="classical-single-channel-metrics"><span class="header-section-number">27.4.1</span> Classical single-channel metrics</h3>
 <p>That single channel guy with his metric and formula. Repeated everywhere. Barten. SQRI.</p>
 <p>Earlier single channel. Value of multiple channel metrics? Existence?</p>
 </section>
-<section id="modern-structural-and-perceptual-metrics" class="level3" data-number="27.3.2">
-<h3 data-number="27.3.2" class="anchored" data-anchor-id="modern-structural-and-perceptual-metrics"><span class="header-section-number">27.3.2</span> Modern structural and perceptual metrics</h3>
+<section id="modern-structural-and-perceptual-metrics" class="level3" data-number="27.4.2">
+<h3 data-number="27.4.2" class="anchored" data-anchor-id="modern-structural-and-perceptual-metrics"><span class="header-section-number">27.4.2</span> Modern structural and perceptual metrics</h3>
 <p>SSIM and MS-SSIM</p>
 <p>LPIP goes here because it is human judgments of image quality?</p>
 <p>Pyramid from Beau? Multi-parameter</p>
@@ -790,12 +812,17 @@ Does Peter B. Barten and the Square-root integral model sound like what you were
 <p>The surprising metric LPIPS</p>
 </section>
 </section>
-<section id="sec-human-temporal-metrics" class="level2" data-number="27.4">
-<h2 data-number="27.4" class="anchored" data-anchor-id="sec-human-temporal-metrics"><span class="header-section-number">27.4</span> Temporal sensitivity and metrics</h2>
+<section id="sec-human-temporal-metrics" class="level2" data-number="27.5">
+<h2 data-number="27.5" class="anchored" data-anchor-id="sec-human-temporal-metrics"><span class="header-section-number">27.5</span> Temporal sensitivity and metrics</h2>
 <p>Temporal MTF metrics, flicker visibility, and motion blur.</p>
 
 
 
+<div id="refs" class="references csl-bib-body hanging-indent" role="list" style="display: none">
+<div id="ref-thomson1889-presidential-address" class="csl-entry" role="listitem">
+Thomson W(LordK (1889) Presidential address. Journal of the Institution of Electrical Engineers 18:4–43
+</div>
+</div>
 </section>
 
 </main> <!-- /main -->
