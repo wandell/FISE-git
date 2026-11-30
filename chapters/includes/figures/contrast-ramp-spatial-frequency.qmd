@@ -1,0 +1,169 @@
+::: {style="width: 100%; margin: 0 auto; overflow: visible; font-size: 0.92rem;"}
+
+```{ojs}
+//| echo: false
+viewof comp_controls = Inputs.form({
+  freq_low: Inputs.range([2, 35], {
+    value: 12,
+    step: 1,
+    label: "Low freq (cycles)"
+  }),
+  freq_high: Inputs.range([30, 180], {
+    value: 95,
+    step: 5,
+    label: "High freq (cycles)"
+  }),
+  c_min: Inputs.range([0.0, 0.3], {
+    value: 0.02,
+    step: 0.01,
+    label: "Min contrast"
+  }),
+  c_max: Inputs.range([0.2, 1.0], {
+    value: 0.90,
+    step: 0.02,
+    label: "Max contrast"
+  })
+}, {
+  template: inputs => html`<div style="
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 6px 20px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 8px 12px;
+    margin-bottom: 6px;
+    --label-width: 115px;
+  ">
+    ${inputs.freq_low}
+    ${inputs.freq_high}
+    ${inputs.c_min}
+    ${inputs.c_max}
+  </div>`
+})
+```
+
+```{ojs}
+//| echo: false
+comp_grating_view = {
+  const { freq_low, freq_high, c_min, c_max } = comp_controls;
+  const W = Math.max(540, Math.min(820, Math.floor(width || 720)));
+  const H_bar = 84;
+  const H_plot = 148;
+
+  function makeGratingCanvas(freq) {
+    const canvas = document.createElement("canvas");
+    canvas.width = W;
+    canvas.height = H_bar;
+    canvas.style.width = "100%";
+    canvas.style.height = `${H_bar}px`;
+    canvas.style.display = "block";
+    canvas.style.borderRadius = "3px";
+    canvas.style.border = "1px solid #cbd5e1";
+
+    const ctx = canvas.getContext("2d");
+    const imgData = ctx.createImageData(W, H_bar);
+    const data = imgData.data;
+
+    const rowGray = new Uint8ClampedArray(W);
+    for (let x = 0; x < W; x++) {
+      const u = x / (W - 1);
+      const env = c_min + (c_max - c_min) * u;
+      const val = 0.5 + 0.5 * env * Math.sin(2 * Math.PI * freq * u);
+      // Apply standard sRGB companding so physical luminance modulation is linear
+      const clamped = Math.max(0, Math.min(1, val));
+      const srgb = clamped <= 0.0031308
+        ? 12.92 * clamped
+        : 1.055 * Math.pow(clamped, 1 / 2.4) - 0.055;
+      rowGray[x] = Math.round(srgb * 255);
+    }
+
+    for (let y = 0; y < H_bar; y++) {
+      const rowOffset = y * W * 4;
+      for (let x = 0; x < W; x++) {
+        const g = rowGray[x];
+        const idx = rowOffset + x * 4;
+        data[idx] = g;
+        data[idx + 1] = g;
+        data[idx + 2] = g;
+        data[idx + 3] = 255;
+      }
+    }
+    ctx.putImageData(imgData, 0, 0);
+    return canvas;
+  }
+
+  // Sample 1D waveform data for the middle trace panel
+  const N_pts = Math.max(1200, freq_high * 16);
+  const lowPts = [];
+  const highPts = [];
+  const envTop = [];
+  const envBot = [];
+
+  for (let i = 0; i <= N_pts; i++) {
+    const u = i / N_pts;
+    const env = c_min + (c_max - c_min) * u;
+    lowPts.push({ u, y: env * Math.sin(2 * Math.PI * freq_low * u) });
+    highPts.push({ u, y: env * Math.sin(2 * Math.PI * freq_high * u) });
+    if (i % 8 === 0 || i === N_pts) {
+      envTop.push({ u, y: env });
+      envBot.push({ u, y: -env });
+    }
+  }
+
+  const tracePlot = Plot.plot({
+    width: W,
+    height: H_plot,
+    marginLeft: 0,
+    marginRight: 0,
+    marginTop: 8,
+    marginBottom: 40,
+    style: {
+      color: "#1f2937",
+      fontSize: "12px",
+      fontFamily: "system-ui, sans-serif",
+      background: "#ffffff"
+    },
+    x: {
+      domain: [0, 1],
+      label: "Normalized position along ramp (increasing physical contrast →)",
+      labelAnchor: "center",
+      labelOffset: 34,
+      ticks: [0, 0.25, 0.5, 0.75, 1.0],
+      tickFormat: d => d.toFixed(2)
+    },
+    y: {
+      domain: [-1.05, 1.05],
+      axis: null
+    },
+    marks: [
+      Plot.ruleY([0], { stroke: "#cbd5e1", strokeWidth: 1 }),
+      Plot.line(envTop, { x: "u", y: "y", stroke: "#94a3b8", strokeDasharray: "4,4", strokeWidth: 1.2 }),
+      Plot.line(envBot, { x: "u", y: "y", stroke: "#94a3b8", strokeDasharray: "4,4", strokeWidth: 1.2 }),
+      Plot.line(highPts, { x: "u", y: "y", stroke: "#3b82f6", strokeOpacity: 0.55, strokeWidth: 1.0 }),
+      Plot.line(lowPts, { x: "u", y: "y", stroke: "#dc2626", strokeWidth: 1.8 })
+    ]
+  });
+
+  const lowCanvas = makeGratingCanvas(freq_low);
+  const highCanvas = makeGratingCanvas(freq_high);
+
+  return html`<div style="display: flex; flex-direction: column; gap: 6px; margin-top: 6px;">
+    <div style="font-size: 0.88rem; font-weight: 600; color: #b91c1c; display: flex; justify-content: space-between;">
+      <span>Low spatial frequency (${freq_low} cycles)</span>
+      <span style="font-weight: 400; color: #475569;">Contrast: ${(c_min * 100).toFixed(0)}% &rarr; ${(c_max * 100).toFixed(0)}%</span>
+    </div>
+    ${lowCanvas}
+    <div style="border-left: 1px solid #e2e8f0; border-right: 1px solid #e2e8f0; padding: 2px 0;">
+      ${tracePlot}
+    </div>
+    <div style="font-size: 0.88rem; font-weight: 600; color: #1d4ed8; display: flex; justify-content: space-between; margin-top: 2px;">
+      <span>High spatial frequency (${freq_high} cycles)</span>
+      <span style="font-weight: 400; color: #475569;">Same physical contrast ramp</span>
+    </div>
+    ${highCanvas}
+  </div>`;
+}
+```
+
+:::
