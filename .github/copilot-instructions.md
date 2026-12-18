@@ -6,7 +6,7 @@ This repository’s agent instructions are organized as modular Agent Skills in
 - `quarto-authoring` for `.qmd`, YAML, callouts, layouts, and Quarto rendering;
 - `quarto-publish` for `quarto publish gh-pages` and recovering from a failed
   or interrupted publish;
-- `git-workflow` for git branches, commits, pushing feature branches, and pull requests on GitHub;
+- `git-workflow` for git branches, commits, pushing feature branches, pull requests on GitHub, and automatic post-merge cleanup;
 - `bib-crossref-indexing` for `paperpile.bib`, `local.bib`, citations, labels,
   equations, tables, footnotes, and cross-project bibliography sync;
 - `figures-and-media` for images, diagrams, figure labels, captions, and video;
@@ -67,6 +67,6 @@ changes; and state whether a formatting technique works in HTML, PDF, or both.
 3. **Push:** Push the feature branch to origin: `git push -u origin <branch-name>`.
 4. **Open PR:** Create a pull request for review on the main site using `gh pr create --web` (or `gh pr create --fill` and share the PR URL).
 5. **Review & CI:** Allow GitHub Actions (`ci.yml`) to render the book and verify links on the PR.
-6. **Merge:** Complete the merge on GitHub ("the main site"). Once merged, sync local `main`: `git checkout main && git pull origin main`.
+6. **Merge & Cleanup:** Complete the merge on GitHub ("the main site"). Once merged (or before starting a new task while still on a merged feature branch), run `utility/git_post_merge_cleanup.sh` to automatically switch to `main`, pull `origin/main`, and prune merged local branches.
 See `.github/skills/git-workflow/SKILL.md` for complete operating procedures.
 
