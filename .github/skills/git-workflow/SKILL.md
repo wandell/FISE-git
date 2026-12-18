@@ -72,11 +72,15 @@ Always provide the user with the direct URL to the PR on GitHub (`https://github
 ```bash
 utility/git_post_merge_cleanup.sh
 ```
+Add `--dry-run` to see what it would do without changing anything.
+
 This script safely:
 1. Runs `git fetch --prune origin`.
-2. Checks if the current branch is merged into `origin/main` (via git ancestry or `gh pr view` for squash merges).
-3. If merged and the working tree is clean, switches to `main`, fast-forward pulls `origin/main`, and deletes the merged local branch.
-4. Prunes any other local branches already merged into `origin/main` (never deleting `main`, `gh-pages`, unmerged branches, or switching away from a dirty working tree).
+2. Checks whether every commit on the current branch is merged: either its remote branch is gone and its tip is in `origin/main`, or a PR merged into `main` contained its tip (this covers squash merges and needs a signed-in `gh`).
+3. If merged, switches to `main`, fast-forwards it to `origin/main`, and deletes the merged local branch. It stops if tracked files have uncommitted changes; untracked files stay in place.
+4. Deletes other local branches that pass the same check.
+
+It never deletes `main`, `gh-pages`, unmerged or new branches, branches with commits added after the PR merged, branches with an open PR, or branches checked out in another worktree. To restore a deleted branch, use the commit that the script printed: `git branch <name> <commit>`.
 
 If you prefer to run the steps manually:
 ```bash
@@ -88,7 +92,7 @@ git branch -d <branch-name>       # delete local feature branch
 
 ### 8. Pre-Task Check for Agents
 When starting a new task in this repository:
-- If the current branch is not `main` and the working tree is clean, check whether its PR has already been merged (by running `utility/git_post_merge_cleanup.sh`).
+- If the current branch is not `main`, check whether its PR has already been merged (by running `utility/git_post_merge_cleanup.sh`).
 - If it has been merged, automatically switch to `main`, pull the latest `origin/main`, and prune merged local branches before creating a fresh feature branch for the new task.
 - If it has **not** been merged, stay on the branch or ask the user before switching.
 
