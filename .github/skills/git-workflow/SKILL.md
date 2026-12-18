@@ -1,6 +1,6 @@
 ---
 name: git-workflow
-description: Manage git branches, commits, pushing, and pull requests for FISE. Use whenever preparing, committing, or pushing changes, creating branches, or opening pull requests on GitHub.
+description: Manage git branches, commits, pushing, pull requests, and automatic post-merge cleanup for FISE. Use whenever preparing, committing, or pushing changes, creating branches, opening or merging pull requests on GitHub, or starting a new task after a PR has merged.
 ---
 
 # FISE Git and Pull Request Workflow
@@ -66,15 +66,31 @@ Always provide the user with the direct URL to the PR on GitHub (`https://github
   - Runs `utility/check_internal_links.py`.
 - Review the PR diff and CI check results on GitHub before merging.
 
-### 7. Merge on GitHub and Sync Locally
-- Complete the merge on GitHub ("the main site").
-- Once merged on the main site, update the local repository:
+### 7. Merge on GitHub and Sync Locally (Automatic Post-Merge Cleanup)
+- Complete the merge on GitHub ("the main site") or via `gh pr merge`.
+- Immediately after a PR merges — **or automatically before starting a new task whenever the workspace is still on a non-`main` branch** — run the post-merge cleanup script:
 ```bash
-git checkout main
-git pull origin main
-git branch -d <branch-name>       # delete local feature branch
-git fetch --prune origin          # clean up remote tracking refs
+utility/git_post_merge_cleanup.sh
 ```
+This script safely:
+1. Runs `git fetch --prune origin`.
+2. Checks if the current branch is merged into `origin/main` (via git ancestry or `gh pr view` for squash merges).
+3. If merged and the working tree is clean, switches to `main`, fast-forward pulls `origin/main`, and deletes the merged local branch.
+4. Prunes any other local branches already merged into `origin/main` (never deleting `main`, `gh-pages`, unmerged branches, or switching away from a dirty working tree).
+
+If you prefer to run the steps manually:
+```bash
+git fetch --prune origin
+git checkout main
+git pull --ff-only origin main
+git branch -d <branch-name>       # delete local feature branch
+```
+
+### 8. Pre-Task Check for Agents
+When starting a new task in this repository:
+- If the current branch is not `main` and the working tree is clean, check whether its PR has already been merged (by running `utility/git_post_merge_cleanup.sh`).
+- If it has been merged, automatically switch to `main`, pull the latest `origin/main`, and prune merged local branches before creating a fresh feature branch for the new task.
+- If it has **not** been merged, stay on the branch or ask the user before switching.
 
 ## Prohibited actions
 Never push to `main` (including a bare `git push` while on `main`), commit
